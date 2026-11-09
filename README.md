@@ -1,5 +1,55 @@
-Le plugin permet l'envoi automatique des rapports PDF par e-mail via une tâche automatique.
+# RP Auto
 
- /!\ Nécessite l'installation du PLUGIN RP /!\
+[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](https://lrydark.github.io/rpauto/) ![GLPI](https://img.shields.io/badge/GLPI-10%20%7C%2011%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v2%2B-6e7781)
 
-![Capture d'écran 2024-04-01 170723](https://github.com/LRYDark/rpauto/assets/103370070/ab5f0cbf-782a-4794-9831-c3d758c9700d)
+> 📖 **Documentation complète : [lrydark.github.io/rpauto](https://lrydark.github.io/rpauto/)**
+>
+> Guide utilisateur pas à pas, guide administrateur et documentation développeur, avec des captures.
+
+RP Auto (*rpauto*) est un plugin pour GLPI qui **envoie automatiquement les rapports d'intervention par mail**, entité par entité : chaque client reçoit, à intervalle régulier, un fichier ZIP avec un rapport PDF par ticket résolu ou clos depuis le dernier envoi. Il complète le plugin **RP** (rapports d'intervention), dont il reprend le logo et les coordonnées du client.
+
+![Une configuration d'envoi automatique](https://lrydark.github.io/rpauto/images/configuration.png)
+
+## Ce que fait le plugin
+
+- **Une configuration par entité** : adresse de destination, modèle du mail, sous-entités comprises ou non.
+- **Contenu du rapport au choix** : tâches et suivis privés, images, description du ticket, temps de trajet (plugin RT).
+- **Envoi automatique** par l'action `RpautoMail`, tous les jours par défaut : un ZIP par entité, rangé aussi dans les documents GLPI.
+- **Période sans trou ni doublon** : chaque envoi part de la fin du précédent ; un mail en échec repart au passage suivant.
+- **Texte du mail** dans un modèle de notification GLPI, avec les dates de la période.
+
+## Versions
+
+| GLPI | Branche | Version du plugin | Téléchargement |
+|---|---|---|---|
+| 12.0.x | [`GLPI_12`](https://github.com/LRYDark/rpauto/tree/GLPI_12) | 1.3.0 | [rpauto-GLPI_12-1.3.0](https://github.com/LRYDark/rpauto/releases/tag/rpauto-GLPI_12-1.3.0) |
+| 11.0 à 11.2 | [`GLPI_11`](https://github.com/LRYDark/rpauto/tree/GLPI_11) | 1.2.2 | [rpauto-GLPI_11-1.2.2](https://github.com/LRYDark/rpauto/releases/tag/rpauto-GLPI_11-1.2.2) |
+| 10.0 à 11.0 | [`GLPI_10`](https://github.com/LRYDark/rpauto/tree/GLPI_10) | 1.1.0 (figée) | [rpauto-1.1.0](https://github.com/LRYDark/rpauto/releases/tag/rpauto-1.1.0) |
+
+Prenez la version qui correspond à votre GLPI : une version prévue pour une série de GLPI ne s'installe pas sur une autre.
+La version pour GLPI 10 est figée : elle ne reçoit plus de correctifs. Seules les versions pour GLPI 11 et GLPI 12 évoluent.
+
+## Prérequis
+
+- GLPI : la série indiquée dans le tableau des versions, avec la version de PHP qu'elle demande.
+- Le plugin **RP**, installé et activé, dans la version de la même série de GLPI.
+- L'envoi des mails configuré dans GLPI, et le cron de GLPI en service.
+- Facultatif : le plugin **RT**, pour le temps de trajet dans les rapports.
+
+## Installation
+
+1. Téléchargez l'archive de la version qui correspond à votre GLPI (tableau ci-dessus).
+2. Décompressez-la dans le dossier `plugins` de GLPI : le dossier doit s'appeler `rpauto`.
+3. Dans GLPI, ouvrez **Configuration > Plugins**, cliquez sur **Installer**, puis sur **Activer**.
+
+Pour une mise à jour, les droits et les réglages, suivez le [guide administrateur](https://lrydark.github.io/rpauto/administrateur/).
+
+## Documentation
+
+- [Guide utilisateur](https://lrydark.github.io/rpauto/utilisateur/) : ce que reçoit le client, contenu d'un rapport, pourquoi un ticket part ou non
+- [Guide administrateur](https://lrydark.github.io/rpauto/administrateur/) : installation, droits, configurations par entité, texte du mail, action automatique, dépannage
+- [Documentation développeur](https://lrydark.github.io/rpauto/developpeur/) : architecture, déroulé d'un envoi, données, tests
+
+## Licence
+
+Les en-têtes des fichiers indiquent la GNU GPL v2 ou ultérieure ; le fichier LICENSE du dépôt contient, lui, le texte de la GNU LGPL 2.1. © JCD Groupe — Joris Reinert.
