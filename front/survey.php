@@ -39,7 +39,7 @@ if ($rpauto->canView()) {
    Search::show('PluginRpautoSurvey');
 
 } else {
-   Html::displayRightError();
+   throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
 Html::footer();

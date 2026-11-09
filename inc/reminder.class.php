@@ -56,7 +56,7 @@ class PluginRpautoReminder extends CommonDBTM {
     * @return string
     **/
    static function getTypeName($nb = 0) {
-      return _n('Rpauto Mail', 'Rpauto Mail', $nb, 'rpauto');
+      return _n('Envoi des rapports automatiques', 'Envois des rapports automatiques', $nb, 'rpauto');
    }
 
    ////// CRON FUNCTIONS ///////
@@ -96,67 +96,81 @@ class PluginRpautoReminder extends CommonDBTM {
       global $DB, $CFG_GLPI;
       
       // Clear html
-         function ClearHtmlAuto($valuedes){
-            $values = $valuedes;
-            $values = stripcslashes($values);
-            $values = htmlspecialchars_decode($values);
-            $values = Glpi\RichText\RichText::getTextFromHtml($values);
-            $values = strip_tags($values);
-            $values = Toolbox::decodeFromUtf8($values);
-            $values = Glpi\Toolbox\Sanitizer::unsanitize($values);
-            $values = str_replace("’", "'", $values);
-            $values = str_replace("?", "'", $values);
-            return $values;
+         if (!function_exists('ClearHtmlAuto')) {
+            function ClearHtmlAuto($valuedes){
+               $values = $valuedes;
+               $values = stripcslashes($values);
+               $values = htmlspecialchars_decode($values);
+               $values = Glpi\RichText\RichText::getTextFromHtml($values);
+               $values = strip_tags($values);
+               $values = Toolbox::decodeFromUtf8($values);
+               // Sanitizer est déprécié (et retiré de GLPI 12) : il ne restait qu'à décoder les trois entités qu'il
+               // produisait dans les anciens contenus.
+               $values = str_replace(['&#60;', '&#62;', '&#38;'], ['<', '>', '&'], $values);
+               $values = str_replace("’", "'", $values);
+               $values = str_replace("?", "'", $values);
+               return $values;
+            }
          }
 
       // Clear html space
-         function ClearSpaceAuto($valuedes){
-               $values = $valuedes;
-               return preg_replace("# {2,}#"," \n",preg_replace("#(\r\n|\n\r|\n|\r)#"," ",$values));  // Suppression des saut de ligne superflu
+         if (!function_exists('ClearSpaceAuto')) {
+            function ClearSpaceAuto($valuedes){
+                  $values = $valuedes;
+                  return preg_replace("# {2,}#"," \n",preg_replace("#(\r\n|\n\r|\n|\r)#"," ",$values));  // Suppression des saut de ligne superflu
+            }
          }
 
-         function exportZIP($SeePath, $pdfFiles, $i, $is_recursive, $entities_id){
+         if (!function_exists('exportZIP')) {
+            function exportZIP($SeePath, $pdfFiles, $i, $is_recursive, $entities_id){
 
-            $doc        = new Document();
-            $zip        = new ZipArchive();
-      
-            // Créez un nouveau fichier zip
-            $FileName = '/RapportPDF_'.$i.'_Export-'.date('Ymd-His').'.zip';
-            $zipFileName = $SeePath . $FileName;
-            if ($zip->open($zipFileName, ZipArchive::CREATE)!==TRUE) {
-               exit("Impossible d'ouvrir le fichier <$zipFileName>\n");
+               $doc        = new Document();
+               $zip        = new ZipArchive();
+         
+               // Créez un nouveau fichier zip
+               $FileName = '/RapportPDF_'.$i.'_Export-'.date('Ymd-His').'.zip';
+               $zipFileName = $SeePath . $FileName;
+               if ($zip->open($zipFileName, ZipArchive::CREATE)!==TRUE) {
+                  exit("Impossible d'ouvrir le fichier <$zipFileName>\n");
+               }
+         
+               // Ajoutez les fichiers PDF au fichier zip
+               foreach($pdfFiles as $pdfFile) {
+                  $zip->addFile($pdfFile, basename($pdfFile));
+               }
+         
+               // Fermez le fichier zip
+               $zip->close();
+         
+               $relPath = '_plugins/rp/rapportsMass' . $FileName;
+               $input = ['name'        => 'Rapport PDF : Export massif du - ' . date("Y-m-d à H:i:s"),
+                         'filename'    => ltrim($FileName, '/'),
+                         'mime'        => 'application/zip',
+                         'users_id'    => (int)Session::getLoginUserID(),
+                         'entities_id' => $entities_id,
+                         'is_recursive'=> $is_recursive];
+
+               if($NewDoc = $doc->add($input)){
+                  // GLPI ignore filepath à la création d'un document : le plugin RP l'écrit ensuite (chemin, empreinte,
+                  // taille), pour que le ZIP se télécharge depuis la fiche du document.
+                  if (function_exists('pluginRpFixDocumentFile')) {
+                     pluginRpFixDocumentFile((int)$NewDoc, $relPath);
+                  }
+                  $zip = $zipFileName;
+                  Session::addMessageAfterRedirect(__("Documents enregistrés",'rpauto'), false, INFO);
+               }else{
+                  $zip = 'no';
+                  Session::addMessageAfterRedirect(__("Erreur lors de la création des rapports",'rpauto'), false, ERROR);
+               }
+               return $zip;
             }
-      
-            // Ajoutez les fichiers PDF au fichier zip
-            foreach($pdfFiles as $pdfFile) {
-               $zip->addFile($pdfFile, basename($pdfFile));
-            }
-      
-            // Fermez le fichier zip
-            $zip->close();
-      
-            $input = ['name'        => addslashes('Rapport PDF : Export massif du - ' . date("Y-m-d à H:i:s")),
-                      'filename'    => addslashes($FileName),
-                      'filepath'    => addslashes('_plugins/rp/rapportsMass' . $FileName),
-                      'mime'        => 'application/zip',
-                      'users_id'    => Session::getLoginUserID(),
-                      'entities_id' => $entities_id,
-                      'is_recursive'=> $is_recursive];
-      
-            if($NewDoc = $doc->add($input)){
-               $zip = $zipFileName;
-               Session::addMessageAfterRedirect(__("Documents enregistrés",'rpauto'), false, INFO);
-            }else{
-               $zip = 'no';
-               Session::addMessageAfterRedirect(__("Erreur lors de la création des rapports",'rpauto'), false, ERROR);
-            }
-            return $zip;
          }
       
       // definition de la date et heure actuelle
       date_default_timezone_set('Europe/Paris');
          $CurrentDate = date("Y-m-d H:i:s");
          $i = 0;
+         $volume = 0; // rapports produits pendant ce passage
          $documentPathCache = [];
          $getDocumentPathById = static function ($documentId) use ($DB, &$documentPathCache) {
             $documentId = (int)$documentId;
@@ -204,27 +218,25 @@ class PluginRpautoReminder extends CommonDBTM {
             $query_sel_mail = $surveyMailById[$surveyid] ?? (object)['alternative_email' => ''];
             
             // Récupération des dates et heures
-            $query_rpauto_send = $surveySendById[$surveyid] ?? (object)['send_from' => null];
-            if(empty($query_rpauto_send->send_from)){
+            // La période part de la fin du dernier envoi réussi (send_to) ; premier envoi : le mois écoulé.
+            $query_rpauto_send = $surveySendById[$surveyid] ?? (object)['send_from' => null, 'send_to' => null];
+            if(empty($query_rpauto_send->send_to)){
                $OldDate = date('Y-m-d H:i:s', strtotime('-1 month', strtotime($CurrentDate)));
             }else{
-               $OldDate = $query_rpauto_send->send_from;
+               $OldDate = $query_rpauto_send->send_to;
             }
 
             //requette pour recupéré les tickets cloturées ou solutionnées sur la periode donnée
                // attention modifier si recursif ou pas////////////////////////////////////////////////////////////////////////////
-               if($query_surveyid_data->is_recursive == 0){ // not recursive
-                  $query_ticket_close_and_answer = $DB->doQuery("SELECT * FROM glpi_tickets WHERE (entities_id = $query_surveyid_data->entities_id) AND ((solvedate BETWEEN '$OldDate' AND '$CurrentDate') OR (closedate BETWEEN '$OldDate' AND '$CurrentDate'));");
-               }else{ // recursive
-
-                  $OtherEntities = "";
-                  $OtherEntity = $DB->doQuery("SELECT * FROM glpi_entities WHERE entities_id = $query_surveyid_data->entities_id;");
-                  while ($OtherEntityData = $DB->fetchArray($OtherEntity)) {
-                     $OtherEntityID = $OtherEntityData['id'];
-                     $OtherEntities .= " OR entities_id = ".$OtherEntityID;
-                  }
-                  $query_ticket_close_and_answer = $DB->doQuery("SELECT * FROM glpi_tickets WHERE entities_id = $query_surveyid_data->entities_id $OtherEntities AND (solvedate BETWEEN '$OldDate' AND '$CurrentDate' OR closedate BETWEEN '$OldDate' AND '$CurrentDate');");
-               }
+               // Entité de la configuration, plus toutes ses sous-entités (à tous les niveaux) si « Sous-entités » est
+               // coché. La liste d'entités reste entre parenthèses : sans elles, la condition de dates ne portait que
+               // sur la dernière entité et les autres envoyaient tous leurs tickets à chaque passage.
+               $surveyEntityId = (int)$query_surveyid_data->entities_id;
+               $surveyEntities = $query_surveyid_data->is_recursive == 0
+                  ? [$surveyEntityId]
+                  : array_map('intval', (new DbUtils())->getSonsOf('glpi_entities', $surveyEntityId));
+               $surveyEntitiesSql = implode(',', $surveyEntities);
+               $query_ticket_close_and_answer = $DB->doQuery("SELECT * FROM glpi_tickets WHERE is_deleted = 0 AND entities_id IN ($surveyEntitiesSql) AND ((solvedate BETWEEN '$OldDate' AND '$CurrentDate') OR (closedate BETWEEN '$OldDate' AND '$CurrentDate'));");
 
                // Collect generated PDF paths for the current survey run
                $pdfFiles = [];
@@ -245,6 +257,9 @@ class PluginRpautoReminder extends CommonDBTM {
                //While 2 -------------------------------------------------------
                while ($data2 = $DB->fetchArray($query_ticket_close_and_answer)) {
                   $ticketid = $data2['id']; // ID DU TICKET
+                  // Un ticket dont le rapport échoue (image illisible…) est journalisé et sauté : les autres
+                  // rapports de l'envoi partent quand même.
+                  try {
                   // Instanciation de la classe dérivée --------------------------------------------------------------------
                      $pdf = new FPDF('P','mm','A4');
                      $pdf->AliasNbPages();
@@ -267,7 +282,7 @@ class PluginRpautoReminder extends CommonDBTM {
 
                      //date et heure de génération
                      $pdf->SetFont('Arial','',10); // police d'ecriture
-                     $pdf->MultiCell(50,10,utf8_decode("Date d'édition :\n" .date("Y-m-d à H:i:s")),1,'C');
+                     $pdf->MultiCell(50,10,Toolbox::decodeFromUtf8("Date d'édition :\n" .date("Y-m-d à H:i:s")),1,'C');
                      
              
                   /*// Pied de page du PDF --------------------------------------------------------------------
@@ -279,7 +294,7 @@ class PluginRpautoReminder extends CommonDBTM {
                      // Numéro de page
                      $pdf->Cell(0,5,'Page '.$pdf->PageNo().'/{nb}',0,0,'C');
                      $pdf->Ln();
-                     $pdf->Cell(0,5,utf8_decode($config->fields['line1']),0,0,'C');
+                     $pdf->Cell(0,5,Toolbox::decodeFromUtf8($config->fields['line1']),0,0,'C');
                      $pdf->Ln();
                      $pdf->Cell(0,5,$config->fields['line2'],0,0,'C');  */
 
@@ -312,24 +327,27 @@ class PluginRpautoReminder extends CommonDBTM {
                         if (empty($EMAIL)) $EMAIL = "-";
                      //* VARIABLS */
 
-                  $pdf->Cell(95,5,utf8_decode('N° du ticket'),1,0,'L',true);
+                  $pdf->Cell(95,5,Toolbox::decodeFromUtf8('N° du ticket'),1,0,'L',true);
 
-                  $pdf->Cell(95,5,$ticketid,1,0,'L',false,$_SERVER['HTTP_REFERER']);
+                  // Lien vers le ticket : l'adresse de GLPI (Configuration > Générale), le cron n'ayant pas de page d'origine.
+                  $ticketUrl = !empty($CFG_GLPI['url_base'])
+                     ? rtrim((string)$CFG_GLPI['url_base'], '/') . '/front/ticket.form.php?id=' . (int)$ticketid : '';
+                  $pdf->Cell(95,5,$ticketid,1,0,'L',false,$ticketUrl);
                   $pdf->Ln(10);
-                  $pdf->Cell(50,5,utf8_decode('Nom de la société / Client'),1,0,'L',true);
-                  $pdf->Cell(140,5,utf8_decode($SOCIETY),1,0,'L');
+                  $pdf->Cell(50,5,Toolbox::decodeFromUtf8('Nom de la société / Client'),1,0,'L',true);
+                  $pdf->Cell(140,5,Toolbox::decodeFromUtf8($SOCIETY),1,0,'L');
                   $pdf->Ln();
                   $pdf->Cell(50,5,'Adresse',1,0,'L',true);
-                  $pdf->Cell(140,5,utf8_decode($ADDRESS),1,0,'L');
+                  $pdf->Cell(140,5,Toolbox::decodeFromUtf8($ADDRESS),1,0,'L');
                   $pdf->Ln();
                   $pdf->Cell(50,5,'Ville',1,0,'L',true);
-                  $pdf->Cell(140,5,utf8_decode($TOWN),1,0,'L');
+                  $pdf->Cell(140,5,Toolbox::decodeFromUtf8($TOWN),1,0,'L');
                   $pdf->Ln(10);
-                  $pdf->Cell(50,5,utf8_decode('N° de Téléphone'),1,0,'L',true);
-                  $pdf->Cell(140,5,utf8_decode($PHONE),1,0,'L');
+                  $pdf->Cell(50,5,Toolbox::decodeFromUtf8('N° de Téléphone'),1,0,'L',true);
+                  $pdf->Cell(140,5,Toolbox::decodeFromUtf8($PHONE),1,0,'L');
                   $pdf->Ln();
-                  $pdf->Cell(50,5,utf8_decode('Email'),1,0,'L',true);
-                  $pdf->Cell(140,5,utf8_decode($EMAIL),1,0,'L');
+                  $pdf->Cell(50,5,Toolbox::decodeFromUtf8('Email'),1,0,'L',true);
+                  $pdf->Cell(140,5,Toolbox::decodeFromUtf8($EMAIL),1,0,'L');
                   $pdf->Ln(10);
                   // --------- INFO CLIENT
 
@@ -344,7 +362,7 @@ class PluginRpautoReminder extends CommonDBTM {
                   if($query_surveyid_data->ticket_desc == 1){
 
                      $pdf->Ln(5);
-                     $pdf->Cell(190,5,utf8_decode('Description du problème'),1,0,'C',true);
+                     $pdf->Cell(190,5,Toolbox::decodeFromUtf8('Description du problème'),1,0,'C',true);
                      $pdf->Ln();
 
                      $pdf->MultiCell(0,5,ClearSpaceAuto(ClearHtmlAuto($data2['content'])),1,'L');
@@ -362,19 +380,22 @@ class PluginRpautoReminder extends CommonDBTM {
                            $img = $imgPath ? (GLPI_DOC_DIR.'/'.$imgPath) : '';
 
                            if ($img !== '' && file_exists($img)){
+                                 // FPDF ne lit que JPEG, PNG et GIF : une autre pièce jointe (PDF, WebP…) est laissée de côté.
                                  $imageSize = getimagesize($img);
-                                 $width = $imageSize[0];
-                                 $height = $imageSize[1];
+                                 $imageOk = is_array($imageSize) && in_array($imageSize[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF], true);
+                                 $imageType = $imageOk ? image_type_to_extension($imageSize[2], false) : '';
+                                 $width = $imageOk ? $imageSize[0] : 0;
+                                 $height = $imageOk ? $imageSize[1] : 0;
 
                                  if($width != 0 && $height != 0){
                                     $taille = (100*$height)/$width;
                                     
                                     if($pdf->GetY() + $taille > 297-15) {
                                              $pdf->AddPage();
-                                             $pdf->Image($img,$X,$pdf->GetY()+2,100,$taille);
+                                             $pdf->Image($img,$X,$pdf->GetY()+2,100,$taille,$imageType);
                                        $pdf->Ln($taille + 5);
                                     }else{
-                                             $pdf->Image($img,$X,$pdf->GetY()+2,100,$taille);
+                                             $pdf->Image($img,$X,$pdf->GetY()+2,100,$taille,$imageType);
                                              $pdf->SetXY($X,$Y+($taille));
                                        $pdf->Ln();
                                     }  
@@ -405,7 +426,7 @@ class PluginRpautoReminder extends CommonDBTM {
                   if ($sumtask > 0){
                      $querytask = $DB->doQuery("SELECT glpi_tickettasks.id, content, date, name, actiontime FROM glpi_tickettasks INNER JOIN glpi_users ON glpi_tickettasks.users_id = glpi_users.id WHERE tickets_id = $ticketid $is_private_tasks");
                         $pdf->Ln(5);
-                     $pdf->Cell(190,5,utf8_decode('Tâche(s) : '.$sumtask),1,0,'L',true);
+                     $pdf->Cell(190,5,Toolbox::decodeFromUtf8('Tâche(s) : '.$sumtask),1,0,'L',true);
                         $pdf->Ln(2);            
 
                      while ($datatask = $DB->fetchArray($querytask)) {
@@ -432,19 +453,22 @@ class PluginRpautoReminder extends CommonDBTM {
                                     $img = $imgPath ? (GLPI_DOC_DIR.'/'.$imgPath) : '';
                      
                                     if ($img !== '' && file_exists($img)){
+                                          // FPDF ne lit que JPEG, PNG et GIF : une autre pièce jointe (PDF, WebP…) est laissée de côté.
                                           $imageSize = getimagesize($img);
-                                          $width = $imageSize[0];
-                                          $height = $imageSize[1];
+                                          $imageOk = is_array($imageSize) && in_array($imageSize[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF], true);
+                                          $imageType = $imageOk ? image_type_to_extension($imageSize[2], false) : '';
+                                          $width = $imageOk ? $imageSize[0] : 0;
+                                          $height = $imageOk ? $imageSize[1] : 0;
                         
                                           if($width != 0 && $height != 0){
                                              $taille = (100*$height)/$width;
                                              
                                                 if($pdf->GetY() + $taille > 297-15) {
                                                       $pdf->AddPage();
-                                                      $pdf->Image($img,$X,$pdf->GetY()+2,100,$taille);
+                                                      $pdf->Image($img,$X,$pdf->GetY()+2,100,$taille,$imageType);
                                                       $pdf->Ln($taille + 5);
                                                 }else{
-                                                      $pdf->Image($img,$X,$pdf->GetY()+2,100,$taille);
+                                                      $pdf->Image($img,$X,$pdf->GetY()+2,100,$taille,$imageType);
                                                       $pdf->SetXY($X,$Y+($taille));
                                                       $pdf->Ln();
                                                 }  
@@ -457,10 +481,10 @@ class PluginRpautoReminder extends CommonDBTM {
                      
                               // Créé par + temps
                               $pdf->SetXY($X,$Y);
-                                 $pdf->Write(5,utf8_decode('Créé le : ' . $datatask['date'] . ' par ' . $datatask['name']));
+                                 $pdf->Write(5,Toolbox::decodeFromUtf8('Créé le : ' . $datatask['date'] . ' par ' . $datatask['name']));
                               $pdf->Ln();
                               // temps d'intervention si souhaité lors de la génération
-                                 $pdf->Write(5,utf8_decode("Temps d'intervention : " . floor($datatask['actiontime'] / 3600) .  str_replace(":", "h",gmdate(":i", $datatask['actiontime'] % 3600))));
+                                 $pdf->Write(5,Toolbox::decodeFromUtf8("Temps d'intervention : " . floor($datatask['actiontime'] / 3600) .  str_replace(":", "h",gmdate(":i", $datatask['actiontime'] % 3600))));
                               $pdf->Ln();
                               $sumtask += $datatask['actiontime'];
                         }
@@ -476,16 +500,16 @@ class PluginRpautoReminder extends CommonDBTM {
 
                   // --------- SUIVI
                   $sumsuivi = 0;
-                  $querySuiviCount = $DB->doQuery("SELECT COUNT(*) AS cpt FROM glpi_itilfollowups INNER JOIN glpi_users ON glpi_itilfollowups.users_id = glpi_users.id WHERE items_id = $ticketid $is_private_suivis");
+                  $querySuiviCount = $DB->doQuery("SELECT COUNT(*) AS cpt FROM glpi_itilfollowups INNER JOIN glpi_users ON glpi_itilfollowups.users_id = glpi_users.id WHERE glpi_itilfollowups.itemtype = 'Ticket' AND glpi_itilfollowups.items_id = $ticketid $is_private_suivis");
                   if ($querySuiviCount) {
                      $rowSuiviCount = $querySuiviCount->fetch_object();
                      $sumsuivi = (int)($rowSuiviCount->cpt ?? 0);
                   }
                   
                   if ($sumsuivi > 0){
-                     $querysuivi = $DB->doQuery("SELECT glpi_itilfollowups.id, content, date, name FROM glpi_itilfollowups INNER JOIN glpi_users ON glpi_itilfollowups.users_id = glpi_users.id WHERE items_id = $ticketid $is_private_suivis");
+                     $querysuivi = $DB->doQuery("SELECT glpi_itilfollowups.id, content, date, name FROM glpi_itilfollowups INNER JOIN glpi_users ON glpi_itilfollowups.users_id = glpi_users.id WHERE glpi_itilfollowups.itemtype = 'Ticket' AND glpi_itilfollowups.items_id = $ticketid $is_private_suivis");
                         $pdf->Ln(5);
-                     $pdf->Cell(190,5,utf8_decode('Suivi(s) : '.$sumsuivi),1,0,'L',true);
+                     $pdf->Cell(190,5,Toolbox::decodeFromUtf8('Suivi(s) : '.$sumsuivi),1,0,'L',true);
                         $pdf->Ln(2);
 
                      while ($datasuivi = $DB->fetchArray($querysuivi)) {
@@ -513,19 +537,22 @@ class PluginRpautoReminder extends CommonDBTM {
                                     $img = $imgPath ? (GLPI_DOC_DIR.'/'.$imgPath) : '';
                      
                                     if ($img !== '' && file_exists($img)){
+                                          // FPDF ne lit que JPEG, PNG et GIF : une autre pièce jointe (PDF, WebP…) est laissée de côté.
                                           $imageSize = getimagesize($img);
-                                          $width = $imageSize[0];
-                                          $height = $imageSize[1];
+                                          $imageOk = is_array($imageSize) && in_array($imageSize[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF], true);
+                                          $imageType = $imageOk ? image_type_to_extension($imageSize[2], false) : '';
+                                          $width = $imageOk ? $imageSize[0] : 0;
+                                          $height = $imageOk ? $imageSize[1] : 0;
                      
                                           if($width != 0 && $height != 0){
                                           $taille = (100*$height)/$width;
                                           
                                              if($pdf->GetY() + $taille > 297-15) {
                                                       $pdf->AddPage();
-                                                      $pdf->Image($img,$X,$pdf->GetY()+2,100,$taille);
+                                                      $pdf->Image($img,$X,$pdf->GetY()+2,100,$taille,$imageType);
                                                 $pdf->Ln($taille + 5);
                                              }else{
-                                                      $pdf->Image($img,$X,$pdf->GetY()+2,100,$taille);
+                                                      $pdf->Image($img,$X,$pdf->GetY()+2,100,$taille,$imageType);
                                                       $pdf->SetXY($X,$Y+($taille));
                                                 $pdf->Ln();
                                              }  
@@ -538,7 +565,7 @@ class PluginRpautoReminder extends CommonDBTM {
                      
                               // Créé par + temps
                               $pdf->SetXY($X,$Y);
-                              $pdf->Write(5,utf8_decode('Créé le : ' . $datasuivi['date'] . ' par ' . $datasuivi['name']));
+                              $pdf->Write(5,Toolbox::decodeFromUtf8('Créé le : ' . $datasuivi['date'] . ' par ' . $datasuivi['name']));
                               $pdf->Ln();
                         }         
                      } 
@@ -547,8 +574,8 @@ class PluginRpautoReminder extends CommonDBTM {
 
                   // --------- TEMPS D'INTERVENTION
                      $pdf->Ln(5);
-                     $pdf->Cell(80,5,utf8_decode("Temps d'intervention total"),1,0,'L',true);
-                     $pdf->Cell(110,5,utf8_decode(floor($sumtask / 3600) .  str_replace(":", "h",gmdate(":i", $sumtask % 3600))),1,0,'L');
+                     $pdf->Cell(80,5,Toolbox::decodeFromUtf8("Temps d'intervention total"),1,0,'L',true);
+                     $pdf->Cell(110,5,Toolbox::decodeFromUtf8(floor($sumtask / 3600) .  str_replace(":", "h",gmdate(":i", $sumtask % 3600))),1,0,'L');
                      $pdf->Ln(7);
                   // --------- TEMPS D'INTERVENTION
 
@@ -559,8 +586,8 @@ class PluginRpautoReminder extends CommonDBTM {
                            while ($dataroutetime = $DB->fetchArray($timeroute)) {
                                  $sumroutetime += $dataroutetime['routetime'];
                            }
-                           $pdf->Cell(80,5,utf8_decode('Temps de trajet total'),1,0,'L',true);
-                           $pdf->Cell(110,5,utf8_decode(str_replace(":", "h", gmdate("H:i",$sumroutetime*60))),1,0,'L');
+                           $pdf->Cell(80,5,Toolbox::decodeFromUtf8('Temps de trajet total'),1,0,'L',true);
+                           $pdf->Cell(110,5,Toolbox::decodeFromUtf8(str_replace(":", "h", gmdate("H:i",$sumroutetime*60))),1,0,'L');
                            $pdf->Ln(7);
                   }
                   // --------- TEMPS DE TRAJET
@@ -572,10 +599,14 @@ class PluginRpautoReminder extends CommonDBTM {
 
                   // Ajoutez le chemin du fichier PDF au tableau
                   $pdfFiles[] = $Path;
+                  } catch (\Throwable $e) {
+                     Toolbox::logInFile('rpauto', sprintf("Rapport du ticket %d non généré : %s\n", $ticketid, $e->getMessage()));
+                  }
 
                }//While 2 -------------------------------------------------------
 
                if (!empty($pdfFiles)) {
+                  $volume += count($pdfFiles);
                   $SeePath = GLPI_PLUGIN_DOC_DIR."/rp/rapportsMass/";
                   $zipFileName = exportZIP($SeePath, $pdfFiles, $i++, $query_surveyid_data->is_recursive, $query_surveyid_data->entities_id);
       
@@ -583,7 +614,14 @@ class PluginRpautoReminder extends CommonDBTM {
                      self::sendMail($zipFileName, $query_sel_mail->alternative_email, $surveyid, $OldDate, $CurrentDate);
                   }
                }
-            } //While 1 -------------------------------------------------------            
+            } //While 1 -------------------------------------------------------
+
+      // Code de retour attendu par GLPI : 1 = travail fait, 0 = rien à faire. Sans valeur, GLPI 12 compte le
+      // passage comme une erreur et arrête l'action automatique au cinquième.
+      if ($task instanceof CronTask) {
+         $task->addVolume($volume);
+      }
+      return $volume > 0 ? 1 : 0;
    }
 
    // Remplace ta méthode existante
@@ -652,7 +690,7 @@ class PluginRpautoReminder extends CommonDBTM {
       $curLang = $_SESSION['glpilanguage'] ?? ($CFG_GLPI['language'] ?? 'fr_FR');
       $langs   = array_values(array_unique([$curLang, substr($curLang, 0, 2), '']));
 
-      $order = new \QueryExpression(
+      $order = new \Glpi\DBAL\QueryExpression(
          "FIELD(language,'" . implode("','", array_map('addslashes', $langs)) . "')"
       );
 
@@ -705,8 +743,10 @@ class PluginRpautoReminder extends CommonDBTM {
       }
 
       // --- Construction du mail (GLPIMailer / Symfony Mailer) ---
+      // API Symfony de GLPIMailer : les propriétés et méthodes héritées de PHPMailer (Subject, Body, AltBody,
+      // ErrorInfo, addCustomHeader…) sont dépréciées depuis GLPI 10.
       $mmail = new GLPIMailer();
-      $mmail->addCustomHeader("X-Auto-Response-Suppress: OOF, DR, NDR, RN, NRN");
+      $mmail->getEmail()->getHeaders()->addTextHeader('X-Auto-Response-Suppress', 'OOF, DR, NDR, RN, NRN');
 
       // From sécurisé avec fallback
       $fromEmail = !empty($CFG_GLPI['from_email'])
@@ -733,7 +773,7 @@ class PluginRpautoReminder extends CommonDBTM {
 
       // Sujet / Corps avec balises + normalisation EOL + footer
       if ($Subject !== '') {
-         $mmail->Subject = self::balise($Subject, $Balises);
+         $emailObj->subject(self::balise($Subject, $Balises));
       }
 
       $html = self::normalize_eols(self::balise($BodyHtml, $Balises));
@@ -744,14 +784,14 @@ class PluginRpautoReminder extends CommonDBTM {
          $txt  .= "\r\n" . strip_tags($footerVal);
       }
 
-      $mmail->Body    = $html;
-      $mmail->AltBody = $txt;
+      $emailObj->html($html);
+      $emailObj->text($txt);
 
       // --- Envoi ---
       $ok = $mmail->send();
       if (!$ok) {
          Session::addMessageAfterRedirect(
-               __("Erreur lors de l'envoi du mail : ", 'rpauto') . $mmail->ErrorInfo,
+               __("Erreur lors de l'envoi du mail : ", 'rpauto') . $mmail->getError(),
                false,
                ERROR
          );
@@ -778,22 +818,21 @@ class PluginRpautoReminder extends CommonDBTM {
                $DB->insert('glpi_plugin_rpauto_send', [
                   'survey_id'     => $surveyid,
                   'send_from'     => (string)$OldDate,
-                  'send_to'       => (string)$now,
+                  'send_to'       => (string)$CurrentDate,
                   'date_creation' => (string)$now
                ]);
          } else {
-               // Mise à jour : on fait glisser send_from -> ancien send_to
+               // Mise à jour : la ligne garde la période envoyée (du dernier send_to à l'heure de ce passage).
+               // $CurrentDate est l'heure de la requête des tickets : un ticket résolu pendant la génération
+               // partira au prochain envoi.
                $DB->update('glpi_plugin_rpauto_send', [
-                  'send_from' => (string)$sendRow['send_to'],
-                  'send_to'   => (string)$now
+                  'send_from' => (string)$OldDate,
+                  'send_to'   => (string)$CurrentDate
                ], [
                   'survey_id' => $surveyid
                ]);
          }
       }
-
-      // Nettoyage
-      $mmail->ClearAddresses();
 
       return $ok ?? false;
    }

@@ -75,10 +75,10 @@ function plugin_init_rpauto() {
 function plugin_version_rpauto() {
 
    return [
-      'name'           => __("Rp Auto", 'rpauto'),
+      'name'           => __("RP Auto", 'rpauto'),
       'version'        => PLUGIN_RPAUTO_VERSION,
       'author'         => "REINERT Joris",
-      'homepage'       => 'https://github.com/LRYDark/rpauto/releases',
+      'homepage'       => 'https://lrydark.github.io/rpauto/',
       'requirements'   => [
          'glpi' => [
             'min' => PLUGIN_RPAUTO_MIN_GLPI,
@@ -95,7 +95,7 @@ function plugin_rpauto_check_prerequisites() {
    if (Plugin::isPluginActive('rp')) {
       return true;
    } else {
-      echo "Le plugin RPauto a besoin du plugin RP pour fonctionner. Activé d'abord le plugin Rapport.";
+      echo "RP Auto a besoin du plugin RP (rapports d'intervention) : installez et activez d'abord le plugin RP.";
       return false;
    }
 }

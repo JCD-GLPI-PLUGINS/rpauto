@@ -47,7 +47,7 @@ class PluginRpautoProfile extends Profile
     public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
     {
         if ($item->getType() == 'Profile' && $item->getField('interface') != 'helpdesk') {
-            return _n('Rpauto survey', 'Rpauto surveys', 2, 'rpauto');
+            return _n('Rapport automatique', 'Rapports automatiques', 2, 'rpauto');
         }
         return '';
     }

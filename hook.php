@@ -92,7 +92,6 @@ function plugin_rpauto_uninstall() {
    PluginRpautoProfile::removeRightsFromSession();
    PluginRpautoMenu::removeRightsFromSession();
 
-   CronTask::Register(PluginRpautoReminder::class, PluginRpautoReminder::CRON_TASK_NAME, DAY_TIMESTAMP);
-
+   // L'action automatique est retirée par GLPI (CronTask::unregister) avant l'appel de cette fonction.
    return true;
 }

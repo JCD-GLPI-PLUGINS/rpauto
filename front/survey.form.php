@@ -51,15 +51,17 @@ if (isset($_POST["add"])) {
    pluginRpautoSurveyCheckCSRF($_POST);
    $survey->check(-1, CREATE, $_POST);
    $id = $survey->add($_POST);
-
-   $mail = trim((string)($_POST["mail"] ?? ''));
-   $DB->insert('glpi_plugin_rpauto_surveysuser', [
-      'survey_id'         => (int)$id,
-      'users_id'          => 0,
-      'type'              => 1,
-      'use_notification'  => 0,
-      'alternative_email' => $mail
-   ]);
+   // Configuration refusée (une seule active par entité) : le message est déjà posé, rien à enregistrer.
+   if ($id) {
+      $mail = trim((string)($_POST["mail"] ?? ''));
+      $DB->insert('glpi_plugin_rpauto_surveysuser', [
+         'survey_id'         => (int)$id,
+         'users_id'          => 0,
+         'type'              => 1,
+         'use_notification'  => 0,
+         'alternative_email' => $mail
+      ]);
+   }
 
    Html::back();
 

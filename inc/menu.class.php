@@ -38,7 +38,7 @@ class PluginRpautoMenu extends CommonGLPI
     * @return translated
     */
    static function getMenuName() {
-      return __('Rapport mail automatique', 'rpauto');
+      return __('Rapports automatiques par mail', 'rpauto');
    }
 
    /**
