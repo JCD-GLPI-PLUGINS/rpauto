@@ -52,4 +52,4 @@ Pour une mise à jour, les droits et les réglages, suivez le [guide administrat
 
 ## Licence
 
-Les en-têtes des fichiers indiquent la GNU GPL v2 ou ultérieure ; le fichier LICENSE du dépôt contient, lui, le texte de la GNU LGPL 2.1. © JCD Groupe — Joris Reinert.
+Distribué sous licence GNU GPL v2 ou ultérieure, comme l'indiquent les en-têtes des fichiers. © JCD Groupe — Joris Reinert. Le texte complet est dans le fichier [LICENSE](LICENSE).
