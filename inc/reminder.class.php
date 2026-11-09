@@ -31,7 +31,7 @@
 if (!defined('GLPI_ROOT')) {
    die("Sorry. You can't access this file directly");
 }
-require_once(PLUGIN_RPAUTO_DIR . "/fpdf/html2pdf.php");
+require_once(__DIR__ . '/../fpdf/html2pdf.php'); // FPDF embarquée dans le plugin
 
 /**
  * Class PluginRpautoSurvey
