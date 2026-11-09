@@ -78,7 +78,7 @@ function plugin_version_rpauto() {
       'name'           => __("Rp Auto", 'rpauto'),
       'version'        => PLUGIN_RPAUTO_VERSION,
       'author'         => "REINERT Joris",
-      'homepage'       => 'https://github.com/LRYDark/rpauto/releases',
+      'homepage'       => 'https://github.com/GLPI-JCD/rpauto/releases',
       'requirements'   => [
          'glpi' => [
             'min' => PLUGIN_RPAUTO_MIN_GLPI,
