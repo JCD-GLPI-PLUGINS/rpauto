@@ -206,7 +206,7 @@ $check('PDF : lien du ticket sans $_SERVER (absent quand le cron du serveur lanc
 $check('désinstallation : l\'action automatique n\'est plus réenregistrée',
     substr_count((string) file_get_contents("$plugin/hook.php"), 'CronTask::Register(') === 1);
 $check('setup : lien vers la documentation',
-    str_contains((string) file_get_contents("$plugin/setup.php"), "'homepage'       => 'https://lrydark.github.io/rpauto/'"));
+    str_contains((string) file_get_contents("$plugin/setup.php"), "'homepage'       => 'https://glpi-jcd.github.io/rpauto/'"));
 
 echo $failures === 0 ? "\nToutes les règles sont respectées.\n" : "\n$failures règle(s) en échec.\n";
 exit($failures === 0 ? 0 : 1);
