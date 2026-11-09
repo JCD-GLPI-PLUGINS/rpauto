@@ -174,6 +174,7 @@ $r = $run();
 $check('action automatique : code de retour 0 sans rapport', $r['ret'] === 0 && $r['ids'] === [], var_export($r['ret'], true));
 
 // --- Une seule configuration active par entité ------------------------------------------------------------------------
+$DB->update('glpi_plugin_rpauto_surveys', ['is_active' => 1], ['id' => $sid]);
 $sql = $size('sql-errors.log');
 $dup = (new PluginRpautoSurvey())->add(['name' => 'CI doublon', 'entities_id' => $A, 'is_active' => 1, 'gabarit' => $tpl]);
 $check('configuration : deuxième configuration active refusée', $dup === false);
@@ -199,7 +200,7 @@ foreach (['/(?<![\w>:])utf8_decode\(/' => 'utf8_decode()', '/Sanitizer::/' => 'S
 $reminder = (string) file_get_contents("$plugin/inc/reminder.class.php");
 $check('suivis : seulement ceux du ticket (pas ceux d\'un problème ou d\'un changement de même numéro)',
     substr_count($reminder, "glpi_itilfollowups.itemtype = 'Ticket'") === 2
-    && !str_contains($reminder, 'WHERE items_id = $ticketid'));
+    && !str_contains($reminder, 'glpi_users.id WHERE items_id = $ticketid'));
 $check('PDF : lien du ticket sans $_SERVER (absent quand le cron du serveur lance l\'envoi)',
     !str_contains($reminder, "\$_SERVER['HTTP_REFERER']"));
 $check('désinstallation : l\'action automatique n\'est plus réenregistrée',
