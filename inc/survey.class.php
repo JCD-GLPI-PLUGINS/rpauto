@@ -37,13 +37,13 @@ if (!defined('GLPI_ROOT')) {
  */
 class PluginRpautoSurvey extends CommonDBTM {
 
-   static $rightname = "plugin_rpauto";
+   public static string $rightname = "plugin_rpauto";
   /* public $dohistory = true;
 
    public $can_be_translated = true;*/
 
    static function getTypeName($nb = 0) {
-      return _n('Rpauto survey', 'Rpauto surveys', $nb, 'rpauto');
+      return _n('Rapport automatique', 'Rapports automatiques', $nb, 'rpauto');
    }
 
 
@@ -164,7 +164,7 @@ class PluginRpautoSurvey extends CommonDBTM {
 
       echo "<td>" . __('Name') . "<span class='required'>*</span></td>";
       echo "<td>";
-      echo '<input type="text" name="name" required="" size="40" placeholder="Nom" value="'.$this->fields['name'].'">';
+      echo '<input type="text" name="name" required="" size="40" placeholder="Nom" value="'.htmlspecialchars((string)$this->fields['name'], ENT_QUOTES, 'UTF-8').'">';
       echo "</td>";  
 
       echo "<td>" . __('Comments') . "</td>";
@@ -201,7 +201,7 @@ class PluginRpautoSurvey extends CommonDBTM {
          $this->fields["gabarit"] = $ID_notificationtemplates->id;
       }
       echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Model de notification') . "</td>";
+      echo "<td>" . __('Modèle de notification', 'rpauto') . "</td>";
       echo "<td>";
       //notificationtemplates_id
       Dropdown::show('NotificationTemplate', [
@@ -225,34 +225,34 @@ class PluginRpautoSurvey extends CommonDBTM {
       echo "</td><td colspan='2'></td></tr>";
 
       echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Affichage des tâches privés') . "</td>";
+      echo "<td>" . __('Affichage des tâches privées', 'rpauto') . "</td>";
       echo "<td>";
       Dropdown::showYesNo("tasks_private", $this->fields["tasks_private"]);
       echo "</td>";
-      echo "<td>" . __('Affichager les images des tâches') . "</td>";
+      echo "<td>" . __('Affichage des images des tâches', 'rpauto') . "</td>";
       echo "<td>";
       Dropdown::showYesNo("tasks_img", $this->fields["tasks_img"]);
       echo "</td>";
       echo "<td colspan='2'></td></tr>";
 
       echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Affichage des suivis privés') . "</td>";
+      echo "<td>" . __('Affichage des suivis privés', 'rpauto') . "</td>";
       echo "<td>";
       Dropdown::showYesNo("suivis_private", $this->fields["suivis_private"]);
       echo "</td>";
-      echo "<td>" . __('Affichager les images des suivis') . "</td>";
+      echo "<td>" . __('Affichage des images des suivis', 'rpauto') . "</td>";
       echo "<td>";
       Dropdown::showYesNo("suivis_img", $this->fields["suivis_img"]);
       echo "</td>";
       echo "<td colspan='2'></td></tr>";
 
       echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Affichage de la déscription du ticket') . "</td>";
+      echo "<td>" . __('Affichage de la description du ticket', 'rpauto') . "</td>";
       echo "<td>";
       Dropdown::showYesNo("ticket_desc", $this->fields["ticket_desc"]);
       echo "</td>";
       if (Plugin::isPluginActive('rt')) {
-         echo "<td>" . __('Affichager du temps de trajet') . "</td>";
+         echo "<td>" . __('Affichage du temps de trajet', 'rpauto') . "</td>";
          echo "<td>";
          Dropdown::showYesNo("route_time", $this->fields["route_time"]);
          echo "</td>";
@@ -273,8 +273,6 @@ class PluginRpautoSurvey extends CommonDBTM {
       echo '<input type="mail" name="mail" required="" size="40" placeholder="email" value="'.htmlspecialchars((string)$mail, ENT_QUOTES, 'UTF-8').'">';
       echo "</td>";  
 
-      echo Html::hidden('plugin_rpauto_survey_csrf_token', ['value' => Session::getNewCSRFToken(true)]);
-
       $this->showFormButtons($options);
 
       return true;
@@ -292,7 +290,7 @@ class PluginRpautoSurvey extends CommonDBTM {
                         + $dbu->getEntitiesRestrictCriteria($this->getTable(), 'entities_id', $input['entities_id'], true);
          $found = $this->find($condition);
          if (count($found) > 0) {
-            Session::addMessageAfterRedirect(__('Error : only one survey is allowed by entity', 'rpauto'), false, ERROR);
+            Session::addMessageAfterRedirect(__('Erreur : une seule configuration de rapports automatiques par entité', 'rpauto'), false, ERROR);
             return false;
          }
       }
@@ -325,7 +323,7 @@ class PluginRpautoSurvey extends CommonDBTM {
                        + $dbu->getEntitiesRestrictCriteria($this->getTable(), 'entities_id', $input['entities_id'], true);
          $found = $this->find($condition);
          if (count($found) > 0) {
-            Session::addMessageAfterRedirect(__('Error : only one survey is allowed by entity',
+            Session::addMessageAfterRedirect(__('Erreur : une seule configuration de rapports automatiques par entité',
                                                 'rpauto'), false, ERROR);
             return false;
          }

@@ -28,8 +28,6 @@
  */
 
 
-include('../../../inc/includes.php');
-
 Session::checkLoginUser();
 
 if (!isset($_GET["id"])) {
@@ -39,38 +37,29 @@ if (!isset($_GET["id"])) {
 $survey = new PluginRpautoSurvey();
 global $DB, $CFG_GLPI;
 
-function pluginRpautoSurveyCheckCSRF(array $data): void {
-    if (!empty($data['plugin_rpauto_survey_csrf_token'])) {
-        Session::checkCSRF(['_glpi_csrf_token' => (string)$data['plugin_rpauto_survey_csrf_token']], true);
-        return;
-    }
-    Session::checkCSRF($data, true);
-}
-
 if (isset($_POST["add"])) {
-   pluginRpautoSurveyCheckCSRF($_POST);
    $survey->check(-1, CREATE, $_POST);
    $id = $survey->add($_POST);
-
-   $mail = trim((string)($_POST["mail"] ?? ''));
-   $DB->insert('glpi_plugin_rpauto_surveysuser', [
-      'survey_id'         => (int)$id,
-      'users_id'          => 0,
-      'type'              => 1,
-      'use_notification'  => 0,
-      'alternative_email' => $mail
-   ]);
+   // Configuration refusée (une seule active par entité) : le message est déjà posé, rien à enregistrer.
+   if ($id) {
+      $mail = trim((string)($_POST["mail"] ?? ''));
+      $DB->insert('glpi_plugin_rpauto_surveysuser', [
+         'survey_id'         => (int)$id,
+         'users_id'          => 0,
+         'type'              => 1,
+         'use_notification'  => 0,
+         'alternative_email' => $mail
+      ]);
+   }
 
    Html::back();
 
 } else if (isset($_POST["purge"])) {
-   pluginRpautoSurveyCheckCSRF($_POST);
    $survey->check((int)$_POST['id'], PURGE);
    $survey->delete($_POST);
    $survey->redirectToList();
 
 } else if (isset($_POST["update"])) {
-   pluginRpautoSurveyCheckCSRF($_POST);
    $survey->check((int)$_POST['id'], UPDATE);
    $survey->update($_POST);
    Html::back();

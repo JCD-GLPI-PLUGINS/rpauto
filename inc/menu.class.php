@@ -32,13 +32,13 @@
  */
 class PluginRpautoMenu extends CommonGLPI
 {
-   static $rightname = 'plugin_rpauto';
+   public static string $rightname = 'plugin_rpauto';
 
    /**
     * @return translated
     */
    static function getMenuName() {
-      return __('Rapport mail automatique', 'rpauto');
+      return __('Rapports automatiques par mail', 'rpauto');
    }
 
    /**

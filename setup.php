@@ -31,24 +31,23 @@
  * Init the hooks of the plugins -Needed
  */
 
-define ("PLUGIN_RPAUTO_VERSION", "1.2.2");
+define ("PLUGIN_RPAUTO_VERSION", "1.3.0");
 
 // Minimal GLPI version, inclusive
-define('PLUGIN_RPAUTO_MIN_GLPI', '11.0.0');
+define('PLUGIN_RPAUTO_MIN_GLPI', '12.0.0');
 // Maximum GLPI version, exclusive
-define('PLUGIN_RPAUTO_MAX_GLPI', '11.2.0');
+define('PLUGIN_RPAUTO_MAX_GLPI', '12.0.99');
 
 if (!defined("PLUGIN_RPAUTO_DIR")) {
    define("PLUGIN_RPAUTO_DIR", Plugin::getPhpDir("rpauto"));
    define("PLUGIN_RPAUTO_NOTFULL_DIR", Plugin::getPhpDir("rpauto",false));
-   define("PLUGIN_RPAUTO_WEBDIR", Plugin::getWebDir("rpauto"));
-   define("PLUGIN_RPAUTO_NOTFULL_WEBDIR", Plugin::getWebDir("rpauto",false));
+   define("PLUGIN_RPAUTO_WEBDIR", ($GLOBALS['CFG_GLPI']['root_doc'] ?? '') . '/plugins/rpauto');
+   define("PLUGIN_RPAUTO_NOTFULL_WEBDIR", 'plugins/rpauto');
 }
 
 function plugin_init_rpauto() {
    global $PLUGIN_HOOKS;
 
-   $PLUGIN_HOOKS['csrf_compliant']['rpauto'] = true;
    $PLUGIN_HOOKS['change_profile']['rpauto'] = [PluginRpautoProfile::class, 'initProfile'];
 
    if (Plugin::isPluginActive('rpauto')) {
@@ -75,10 +74,10 @@ function plugin_init_rpauto() {
 function plugin_version_rpauto() {
 
    return [
-      'name'           => __("Rp Auto", 'rpauto'),
+      'name'           => __("RP Auto", 'rpauto'),
       'version'        => PLUGIN_RPAUTO_VERSION,
       'author'         => "REINERT Joris",
-      'homepage'       => 'https://github.com/LRYDark/rpauto/releases',
+      'homepage'       => 'https://lrydark.github.io/rpauto/',
       'requirements'   => [
          'glpi' => [
             'min' => PLUGIN_RPAUTO_MIN_GLPI,
@@ -95,7 +94,7 @@ function plugin_rpauto_check_prerequisites() {
    if (Plugin::isPluginActive('rp')) {
       return true;
    } else {
-      echo "Le plugin RPauto a besoin du plugin RP pour fonctionner. Activé d'abord le plugin Rapport.";
+      echo "RP Auto a besoin du plugin RP (rapports d'intervention) : installez et activez d'abord le plugin RP.";
       return false;
    }
 }

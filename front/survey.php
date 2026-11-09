@@ -28,8 +28,6 @@
  */
 
 
-include('../../../inc/includes.php');
-
 Html::header(PluginRpautoSurvey::getTypeName(2), '', "admin", "pluginrpautomenu");
 
 $rpauto = new PluginRpautoSurvey();
@@ -39,7 +37,7 @@ if ($rpauto->canView()) {
    Search::show('PluginRpautoSurvey');
 
 } else {
-   Html::displayRightError();
+   throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
 Html::footer();
