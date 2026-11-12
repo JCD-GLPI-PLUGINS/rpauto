@@ -22,9 +22,9 @@ RP Auto (*rpauto*) est un plugin pour GLPI qui **envoie automatiquement les rapp
 
 | GLPI | Branche | Version du plugin | Téléchargement |
 |---|---|---|---|
-| 12.0.x | [`GLPI_12`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/src/branch/GLPI_12) | 1.3.0 | [rpauto-GLPI_12-1.3.0](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/releases/tag/rpauto-GLPI_12-1.3.0) |
-| 11.0 à 11.2 | [`GLPI_11`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/src/branch/GLPI_11) | 1.2.2 | [rpauto-GLPI_11-1.2.2](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/releases/tag/rpauto-GLPI_11-1.2.2) |
-| 10.0 à 11.0 | [`GLPI_10`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/src/branch/GLPI_10) | 1.1.0 (figée) | [rpauto-1.1.0](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/releases/tag/rpauto-1.1.0) |
+| 12.0.x | `GLPI_12` | 1.3.0 | `rpauto-GLPI_12-1.3.0` |
+| 11.0 à 11.2 | `GLPI_11` | 1.2.2 | `rpauto-GLPI_11-1.2.2` |
+| 10.0 à 11.0 | `GLPI_10` | 1.1.0 (figée) | `rpauto-1.1.0` |
 
 Prenez la version qui correspond à votre GLPI : une version prévue pour une série de GLPI ne s'installe pas sur une autre.
 La version pour GLPI 10 est figée : elle ne reçoit plus de correctifs. Seules les versions pour GLPI 11 et GLPI 12 évoluent.
