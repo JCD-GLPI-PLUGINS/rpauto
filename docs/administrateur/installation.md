@@ -29,7 +29,7 @@ Pour que le lien du numéro de ticket dans les rapports mène au bon endroit, re
 ## Installer
 
 1. Téléchargez l'archive de la version qui correspond à votre GLPI, depuis les
-   [releases du dépôt](https://github.com/GLPI-JCD/rpauto/releases).
+   [releases du dépôt](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/releases).
 2. Décompressez-la dans le dossier `plugins` de GLPI : le dossier doit s'appeler `rpauto`.
 3. **Configuration → Plugins** : **Installer**, puis **Activer** le plugin **RP Auto**.
 
