@@ -1,14 +1,14 @@
 # RP Auto
 
-[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](https://glpi-jcd.github.io/rpauto/) ![GLPI](https://img.shields.io/badge/GLPI-10%20%7C%2011%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v2%2B-6e7781)
+[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](docs/index.md) ![GLPI](https://img.shields.io/badge/GLPI-10%20%7C%2011%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v2%2B-6e7781)
 
-> 📖 **Documentation complète : [glpi-jcd.github.io/rpauto](https://glpi-jcd.github.io/rpauto/)**
+> 📖 **Documentation complète : [lire la documentation](docs/index.md)**
 >
 > Guide utilisateur pas à pas, guide administrateur et documentation développeur, avec des captures.
 
 RP Auto (*rpauto*) est un plugin pour GLPI qui **envoie automatiquement les rapports d'intervention par mail**, entité par entité : chaque client reçoit, à intervalle régulier, un fichier ZIP avec un rapport PDF par ticket résolu ou clos depuis le dernier envoi. Il complète le plugin **RP** (rapports d'intervention), dont il reprend le logo et les coordonnées du client.
 
-![Une configuration d'envoi automatique](https://glpi-jcd.github.io/rpauto/images/configuration.png)
+![Une configuration d'envoi automatique](docs/images/configuration.png)
 
 ## Ce que fait le plugin
 
@@ -22,9 +22,9 @@ RP Auto (*rpauto*) est un plugin pour GLPI qui **envoie automatiquement les rapp
 
 | GLPI | Branche | Version du plugin | Téléchargement |
 |---|---|---|---|
-| 12.0.x | [`GLPI_12`](https://github.com/GLPI-JCD/rpauto/tree/GLPI_12) | 1.3.0 | [rpauto-GLPI_12-1.3.0](https://github.com/GLPI-JCD/rpauto/releases/tag/rpauto-GLPI_12-1.3.0) |
-| 11.0 à 11.2 | [`GLPI_11`](https://github.com/GLPI-JCD/rpauto/tree/GLPI_11) | 1.2.2 | [rpauto-GLPI_11-1.2.2](https://github.com/GLPI-JCD/rpauto/releases/tag/rpauto-GLPI_11-1.2.2) |
-| 10.0 à 11.0 | [`GLPI_10`](https://github.com/GLPI-JCD/rpauto/tree/GLPI_10) | 1.1.0 (figée) | [rpauto-1.1.0](https://github.com/GLPI-JCD/rpauto/releases/tag/rpauto-1.1.0) |
+| 12.0.x | [`GLPI_12`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/src/branch/GLPI_12) | 1.3.0 | [rpauto-GLPI_12-1.3.0](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/releases/tag/rpauto-GLPI_12-1.3.0) |
+| 11.0 à 11.2 | [`GLPI_11`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/src/branch/GLPI_11) | 1.2.2 | [rpauto-GLPI_11-1.2.2](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/releases/tag/rpauto-GLPI_11-1.2.2) |
+| 10.0 à 11.0 | [`GLPI_10`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/src/branch/GLPI_10) | 1.1.0 (figée) | [rpauto-1.1.0](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/releases/tag/rpauto-1.1.0) |
 
 Prenez la version qui correspond à votre GLPI : une version prévue pour une série de GLPI ne s'installe pas sur une autre.
 La version pour GLPI 10 est figée : elle ne reçoit plus de correctifs. Seules les versions pour GLPI 11 et GLPI 12 évoluent.
@@ -42,13 +42,13 @@ La version pour GLPI 10 est figée : elle ne reçoit plus de correctifs. Seules 
 2. Décompressez-la dans le dossier `plugins` de GLPI : le dossier doit s'appeler `rpauto`.
 3. Dans GLPI, ouvrez **Configuration > Plugins**, cliquez sur **Installer**, puis sur **Activer**.
 
-Pour une mise à jour, les droits et les réglages, suivez le [guide administrateur](https://glpi-jcd.github.io/rpauto/administrateur/).
+Pour une mise à jour, les droits et les réglages, suivez le [guide administrateur](docs/administrateur/index.md).
 
 ## Documentation
 
-- [Guide utilisateur](https://glpi-jcd.github.io/rpauto/utilisateur/) : ce que reçoit le client, contenu d'un rapport, pourquoi un ticket part ou non
-- [Guide administrateur](https://glpi-jcd.github.io/rpauto/administrateur/) : installation, droits, configurations par entité, texte du mail, action automatique, dépannage
-- [Documentation développeur](https://glpi-jcd.github.io/rpauto/developpeur/) : architecture, déroulé d'un envoi, données, tests
+- [Guide utilisateur](docs/utilisateur/index.md) : ce que reçoit le client, contenu d'un rapport, pourquoi un ticket part ou non
+- [Guide administrateur](docs/administrateur/index.md) : installation, droits, configurations par entité, texte du mail, action automatique, dépannage
+- [Documentation développeur](docs/developpeur/index.md) : architecture, déroulé d'un envoi, données, tests
 
 ## Licence
 
