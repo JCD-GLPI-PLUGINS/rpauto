@@ -78,6 +78,7 @@ function plugin_version_rpauto() {
       'name'           => __("RP Auto", 'rpauto'),
       'version'        => PLUGIN_RPAUTO_VERSION,
       'author'         => "REINERT Joris",
+      'license'        => 'GPLv3+',
       'homepage'       => 'https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/rpauto/src/branch/GLPI_11/docs/index.md',
       'requirements'   => [
          'glpi' => [
