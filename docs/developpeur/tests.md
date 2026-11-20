@@ -52,4 +52,4 @@ MAIRIEEXEMPLE, une adresse en `.invalid`, le serveur de mail pointé sur un port
 1. Monter `PLUGIN_RPAUTO_VERSION` dans `setup.php`.
 2. Si la base change : compléter `plugin_rpauto_install()` sans recréer les tables (le fichier SQL ne sert qu'à une
    installation neuve).
-3. Pousser, attendre la CI verte, créer la release (`rpauto-GLPI_11-x.y.z` ou `rpauto-GLPI_12-x.y.z`).
+3. Pousser, attendre la CI verte, créer la release (`rpauto-x.y.z_glpi11` et `rpauto-x.y.z_glpi12`, même numéro sur les deux branches).

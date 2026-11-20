@@ -37,7 +37,7 @@ flowchart LR
 |---|---|---|
 | GLPI 10.0.x | 1.1.0 (figée) | `GLPI_10` |
 | GLPI 11.0.x | 1.2.2 | `GLPI_11` |
-| GLPI 12.0.x | 1.3.0 | `GLPI_12` |
+| GLPI 12.0.x | 1.2.2 | `GLPI_12` |
 
 Le plugin **RP** doit être installé et activé, dans la version de la même série de GLPI. Les écrans sont les mêmes
 sous GLPI 11 et GLPI 12. Les captures de cette documentation viennent d'une instance de test : **toutes les données
