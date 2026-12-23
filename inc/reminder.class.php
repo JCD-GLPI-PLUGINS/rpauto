@@ -659,10 +659,11 @@ class PluginRpautoReminder extends CommonDBTM {
          return false;
       }
 
-      // --- Balises ---
+      // --- Balises --- (dates lisibles par le client : 23/12/2026)
+      $day = static fn($date): string => ($time = strtotime((string)$date)) ? date('d/m/Y', $time) : (string)$date;
       $Balises = [
-         ['Balise' => '##date.old##',     'Value' => (string)$OldDate],
-         ['Balise' => '##date.current##', 'Value' => (string)$CurrentDate],
+         ['Balise' => '##date.old##',     'Value' => $day($OldDate)],
+         ['Balise' => '##date.current##', 'Value' => $day($CurrentDate)],
       ];
 
       // --- Récupération du gabarit (id depuis la table surveys) ---
@@ -674,16 +675,7 @@ class PluginRpautoReminder extends CommonDBTM {
          'LIMIT'  => 1
       ])->current();
 
-      if (!is_array($gabaRow) || empty($gabaRow['gabarit'])) {
-         Session::addMessageAfterRedirect(
-               __("Erreur : aucun gabarit rattaché, e-mail non envoyé.", 'rpauto'),
-               false,
-               ERROR
-         );
-         return false;
-      }
-
-      $notificationtemplates_id = (int)$gabaRow['gabarit'];
+      $notificationtemplates_id = (int)($gabaRow['gabarit'] ?? 0);
 
       // --- Lecture du gabarit avec fallback de langue ---
       $Subject = $BodyHtml = $BodyText = '';
@@ -715,20 +707,25 @@ class PluginRpautoReminder extends CommonDBTM {
          ])->current();
       }
 
-      if (!is_array($tplRow)) {
-         Session::addMessageAfterRedirect(
-               __("Erreur : aucun gabarit valide trouvé, e-mail non envoyé.", 'rpauto'),
-               false,
-               ERROR
-         );
-         return false;
-      }
-
       $Subject  = (string)($tplRow['subject'] ?? '');
       $BodyText = isset($tplRow['content_text'])
                   ? html_entity_decode((string)$tplRow['content_text'], ENT_QUOTES, 'UTF-8') : '';
       $BodyHtml = isset($tplRow['content_html'])
                   ? html_entity_decode((string)$tplRow['content_html'], ENT_QUOTES, 'UTF-8') : '';
+      // Modèle absent ou vide : texte du plugin, le mail part toujours.
+      $default = PluginRpautoSurvey::mailTemplate();
+      if (trim($Subject) === '') {
+         $Subject = $default['subject'];
+      }
+      if (trim($BodyHtml . $BodyText) === '') {
+         $BodyHtml = $default['html'];
+         $BodyText = $default['text'];
+      } else if (trim($BodyHtml) === '') {
+         $BodyHtml = nl2br(htmlspecialchars($BodyText, ENT_QUOTES));
+      }
+      if (trim($BodyText) === '') {
+         $BodyText = PluginRpautoMailtemplate::text($BodyHtml);
+      }
 
       // --- Footer (signature) ---
       $footerVal = '';
@@ -765,7 +762,7 @@ class PluginRpautoReminder extends CommonDBTM {
          $size = filesize($doc);
          if ($size !== false && $size > 15 * 1024 * 1024) {
                // Préfixe d’avertissement si >15MB
-               $Subject = "⚠️ " . ($Subject ?: "Notification GLPI");
+               $Subject = "Fichier trop lourd, non joint : " . ($Subject ?: "Notification GLPI");
          } else {
                $emailObj->attachFromPath($doc);
          }
@@ -784,7 +781,7 @@ class PluginRpautoReminder extends CommonDBTM {
          $txt  .= "\r\n" . strip_tags($footerVal);
       }
 
-      $emailObj->html($html);
+      $emailObj->html(PluginRpautoMailtemplate::embedImages($emailObj, $html));
       $emailObj->text($txt);
 
       // --- Envoi ---

@@ -46,6 +46,74 @@ class PluginRpautoSurvey extends CommonDBTM {
       return _n('Rapport automatique', 'Rapports automatiques', $nb, 'rpauto');
    }
 
+   const TPL_NAME    = 'Rapport automatique PDF';
+   const TPL_COMMENT = 'Created by the plugin RPAUTO';
+
+   /**
+    * Texte du mail tel que le plugin le crée ; il se modifie ensuite dans Configuration → Notifications → Modèles de
+    * notifications. 'previous' : empreintes des textes livrés avant.
+    */
+   static function mailTemplate(): array {
+      $html = PluginRpautoMailtemplate::frame(
+         "Rapports d'intervention",
+         PluginRpautoMailtemplate::p('Bonjour,')
+         . PluginRpautoMailtemplate::p("Voici vos rapports d'intervention de la période, dans le fichier ZIP joint.")
+         . PluginRpautoMailtemplate::rows([['Période', '##date.old## au ##date.current##']])
+         . PluginRpautoMailtemplate::p('Cordialement,')
+      );
+      return [
+         'subject'  => "[GLPI] | Rapports d'intervention du ##date.old## au ##date.current##",
+         'html'     => $html,
+         'text'     => PluginRpautoMailtemplate::text($html),
+         'previous' => ['58666fa8ab97192ee54c2435ea60b97a85e6c663'],
+      ];
+   }
+
+   /**
+    * Les modèles de mails du plugin présents dans GLPI : ceux qui portent son nom, et ceux choisis dans une
+    * configuration (un modèle renommé reste reconnu).
+    */
+   static function mailDefs(): array {
+      global $DB;
+
+      $used = [];
+      foreach ($DB->request(['SELECT' => ['gabarit'], 'FROM' => 'glpi_plugin_rpauto_surveys']) as $row) {
+         $used[(int)$row['gabarit']] = true;
+      }
+      $defs = [];
+      foreach ((new NotificationTemplate())->find(['comment' => self::TPL_COMMENT], ['id ASC']) as $row) {
+         $id = (int)$row['id'];
+         if ($row['name'] === self::TPL_NAME || isset($used[$id])) {
+            $defs[$defs === [] ? 'report' : 'report_' . $id] = [
+               'id'    => $id,
+               'label' => $row['name'] . ($defs === [] ? '' : " (n° $id)"),
+            ] + self::mailTemplate();
+         }
+      }
+      return $defs;
+   }
+
+   /**
+    * Installation et mise à jour : crée le modèle s'il manque (et le choisit dans les configurations dont le modèle
+    * n'existe plus), puis donne le texte actuel aux modèles jamais modifiés.
+    */
+   static function installTemplates(): void {
+      global $DB;
+
+      $defs = self::mailDefs();
+      if ($defs === []) {
+         $id = PluginRpautoMailtemplate::create(self::TPL_NAME, 'Ticket', self::TPL_COMMENT, self::mailTemplate());
+         if ($id > 0) {
+            foreach ($DB->request(['SELECT' => ['id', 'gabarit'], 'FROM' => 'glpi_plugin_rpauto_surveys']) as $row) {
+               if (!(new NotificationTemplate())->getFromDB((int)$row['gabarit'])) {
+                  $DB->update('glpi_plugin_rpauto_surveys', ['gabarit' => $id], ['id' => $row['id']]);
+               }
+            }
+         }
+      }
+      PluginRpautoMailtemplate::upgrade($defs);
+   }
+
 
    function defineTabs($options = []) {
 
@@ -198,7 +266,7 @@ class PluginRpautoSurvey extends CommonDBTM {
 
       $ID_notificationtemplates = $DB->doQuery("SELECT id FROM glpi_notificationtemplates WHERE NAME = 'Rapport automatique PDF'")->fetch_object();
       if(empty($this->fields["gabarit"])){
-         $this->fields["gabarit"] = $ID_notificationtemplates->id;
+         $this->fields["gabarit"] = $ID_notificationtemplates->id ?? 0;
       }
       echo "<tr class='tab_bg_1'>";
       echo "<td>" . __('Modèle de notification', 'rpauto') . "</td>";

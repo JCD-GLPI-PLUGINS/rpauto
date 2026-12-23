@@ -44,7 +44,7 @@ partent au passage suivant, avec les nouveaux.
 | `files/_plugins/rp/rapports_auto/` | Un PDF par ticket : `AAAAMMJJ-HHMMSS_RA_Ticket_<n°>.pdf`. |
 | `files/_plugins/rp/rapportsMass/` | Le ZIP de chaque configuration : `RapportPDF_<n>_Export-AAAAMMJJ-HHMMSS.zip`. |
 | Gestion → Documents | Un document *Rapport PDF : Export massif du …* dans l'entité de la configuration, qui permet de retélécharger le ZIP. |
-| Le mail | Le ZIP en pièce jointe (au-delà de 15 Mo, le mail part sans pièce jointe et son objet commence par ⚠️). |
+| Le mail | Le ZIP en pièce jointe (au-delà de 15 Mo, le mail part sans pièce jointe et son objet commence par *Fichier trop lourd, non joint*). |
 
 Les fichiers ne sont jamais effacés par le plugin : prévoyez un nettoyage de ces deux dossiers dans vos tâches de
 maintenance si le volume grossit.

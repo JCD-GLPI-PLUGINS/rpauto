@@ -36,10 +36,10 @@ exemple avec le bouton d'envoi d'un mail de test. Les tickets de la période par
 L'adresse de la configuration n'est pas une adresse valide (espace, caractère en trop) : corrigez-la dans la
 configuration.
 
-## « Erreur : aucun gabarit rattaché » ou « aucun gabarit valide trouvé »
+## Le mail part avec le texte du plugin, pas avec le mien
 
-La configuration n'a pas de modèle de notification, ou le modèle n'a aucune traduction. Choisissez un modèle dans la
-configuration, ou ajoutez une traduction au modèle.
+La configuration n'a pas de modèle de notification, ou le modèle choisi est vide ou supprimé : le mail part quand même,
+avec le texte du plugin. Choisissez votre modèle dans la configuration, ou remplissez sa traduction.
 
 ## Un ticket manque dans le ZIP
 

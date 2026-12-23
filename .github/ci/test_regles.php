@@ -11,6 +11,7 @@
  *  - période : depuis la fin du dernier envoi réussi, pas depuis son début ;
  *  - action automatique : code de retour 1 ou 0 (sans valeur, GLPI 12 compte une erreur et arrête la tâche au 5e) ;
  *  - une seule configuration active par entité, refus sans erreur SQL ;
+ *  - modèle de mail neutre, mise à jour prudente (ancien texte remplacé, texte modifié gardé) ;
  *  - suivis du ticket seulement, lien du ticket sans $_SERVER, textes, API dépréciées, lien vers la documentation.
  *
  * Usage : php test_regles.php <dossier GLPI>
@@ -67,11 +68,35 @@ $tB     = $ticket('Résolu récemment, entité B', $B, $recent);
 $tpl = (int) ($DB->request(['FROM' => 'glpi_notificationtemplates', 'WHERE' => ['name' => 'Rapport automatique PDF']])->current()['id'] ?? 0);
 $check('installation : modèle de notification « Rapport automatique PDF »', $tpl > 0);
 
+// --- Modèles de mails --------------------------------------------------------------------------------------------
+$tags = ['report' => ['date.old', 'date.current']];
+foreach (PluginRpautoSurvey::mailDefs() as $key => $def) {
+    $check("mails : modèle « $key » à jour (neuf, ou ancien texte d'origine remplacé)", PluginRpautoMailtemplate::state($def) === 'current');
+    $check("mails : modèle « $key » neutre", !preg_match('/<img|https?:/i', $def['subject'] . $def['html'] . $def['text']));
+    foreach ($tags[$key] ?? [] as $tag) {
+        $check("mails : modèle « $key », balise $tag", str_contains($def['html'], "##$tag##") && str_contains($def['text'], "##$tag##"));
+    }
+    // Un texte livré avant est remplacé sur place, un texte modifié est gardé ; le modèle est ensuite remis en état.
+    $old = ['subject' => 'Ancien objet', 'html' => '<p>Ancien texte</p>', 'text' => 'Ancien texte'] + $def;
+    PluginRpautoMailtemplate::write($old);
+    PluginRpautoMailtemplate::upgrade([$def]);
+    $check("mails : modèle « $key » modifié, gardé", PluginRpautoMailtemplate::state($def) === 'custom');
+    PluginRpautoMailtemplate::upgrade([['previous' => [PluginRpautoMailtemplate::fingerprint($old['subject'], $old['html'])]] + $def]);
+    $check("mails : modèle « $key » d'origine, remplacé", PluginRpautoMailtemplate::state($def) === 'current');
+}
+
 $DB->insert('glpi_plugin_rpauto_surveys', [
     'entities_id' => $A, 'gabarit' => $tpl, 'is_recursive' => 1, 'is_active' => 1, 'name' => 'CI',
     'tasks_private' => 0, 'tasks_img' => 1, 'suivis_private' => 0, 'suivis_img' => 1, 'ticket_desc' => 1, 'route_time' => 1,
 ]);
 $sid = (int) $DB->insertId();
+// Modèle supprimé dans GLPI : « Mettre à jour » le recrée et le choisit dans les configurations qui l'avaient.
+(new NotificationTemplate())->delete(['id' => $tpl], true);
+PluginRpautoSurvey::installTemplates();
+$tpl = (int) (PluginRpautoSurvey::mailDefs()['report']['id'] ?? 0);
+$check('mails : modèle supprimé, recréé à la mise à jour', $tpl > 0 && count(PluginRpautoSurvey::mailDefs()) === 1);
+$check('mails : modèle recréé choisi dans la configuration', $tpl > 0 && (int) $DB->request(['FROM' => 'glpi_plugin_rpauto_surveys', 'WHERE' => ['id' => $sid]])->current()['gabarit'] === $tpl);
+
 $DB->insert('glpi_plugin_rpauto_surveysuser', [
     'survey_id' => $sid, 'users_id' => 0, 'type' => 1, 'use_notification' => 0, 'alternative_email' => 'rapports@exemple.invalid',
 ]);

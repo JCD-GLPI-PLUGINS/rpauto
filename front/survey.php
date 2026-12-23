@@ -28,12 +28,24 @@
  */
 
 
+// Carte « Modèles de mails » : reprendre le texte du plugin.
+if (isset($_POST['mailtemplate_restore'])) {
+   Session::checkRight('plugin_rpauto', UPDATE);
+   PluginRpautoMailtemplate::handlePost(PluginRpautoSurvey::mailDefs());
+   Html::back();
+}
+
 Html::header(PluginRpautoSurvey::getTypeName(2), '', "admin", "pluginrpautomenu");
 
 $rpauto = new PluginRpautoSurvey();
 $rpauto->checkGlobal(READ);
 
 if ($rpauto->canView()) {
+   // Avant la liste : celle-ci occupe toute la hauteur de l'écran, la carte ne se verrait pas dessous.
+   if (Session::haveRight('plugin_rpauto', UPDATE)) {
+      echo PluginRpautoMailtemplate::card(PluginRpautoSurvey::mailDefs(), PLUGIN_RPAUTO_WEBDIR . '/front/survey.php');
+   }
+
    Search::show('PluginRpautoSurvey');
 
 } else {

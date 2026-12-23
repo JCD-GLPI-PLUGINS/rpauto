@@ -11,7 +11,7 @@ nav_order: 1
 | Composant | GLPI 11 (branche `GLPI_11`) | GLPI 12 (branche `GLPI_12`) |
 |---|---|---|
 | GLPI | 11.0.x | 12.0.x |
-| Version du plugin | 1.2.x | 1.3.x |
+| Version du plugin | 1.2.3 | 1.2.3 |
 | PHP | 8.2 ou plus | 8.3 ou plus |
 | Plugin **RP** | installé et activé, série GLPI 11 | installé et activé, série GLPI 12 |
 
@@ -53,6 +53,9 @@ En ligne de commande : `php bin/console plugin:install rpauto --force`, puis
 
 Les configurations, les droits et la trace des envois sont conservés : le premier envoi après la mise à jour reprend
 là où le précédent s'était arrêté.
+
+La mise à jour vers 1.2.3 donne le nouveau texte au modèle *Rapport automatique PDF* **s'il n'a jamais été modifié**. Un
+modèle modifié est gardé (voir [Le texte du mail](configuration.md#le-texte-du-mail)).
 
 ## Désinstaller
 

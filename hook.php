@@ -39,7 +39,8 @@ function plugin_rpauto_install() {
    if (!is_dir($rep_files_rp))
       mkdir($rep_files_rp);
 
-   if (!$DB->tableExists("glpi_plugin_rpauto_surveys")) { //version 1.0.0
+   $newInstall = !$DB->tableExists("glpi_plugin_rpauto_surveys");
+   if ($newInstall) { //version 1.0.0
       $DB->runFile(Plugin::getPhpDir('rpauto')."/install/sql/empty-1.0.0.sql");
    } /*else {
       //version beta 0.1.0
@@ -47,6 +48,8 @@ function plugin_rpauto_install() {
          $DB->runFile(Plugin::getPhpDir('rpauto')."/install/sql/update-1.4.5.sql");
       }
    }*/
+
+   PluginRpautoSurvey::installTemplates();
 
    PluginRpautoProfile::initProfile();
    PluginRpautoProfile::createFirstAccess($_SESSION['glpiactiveprofile']['id']);
