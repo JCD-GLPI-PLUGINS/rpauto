@@ -22,7 +22,7 @@ historiques : `PluginRpautoSurvey` est une configuration d'envoi, `PluginRpautoR
 |---|---|---|---|
 | `GLPI_10` | 10.0.x | 1.1.0 | Figée : plus de correctifs. |
 | `GLPI_11` | 11.0.x | 1.2.x | Branche par défaut ; ce site est publié depuis son dossier `docs/`. Jeton CSRF propre au formulaire (`plugin_rpauto_survey_csrf_token`), contrôlé par `pluginRpautoSurveyCheckCSRF()`. |
-| `GLPI_12` | 12.0.x | 1.3.x | Propriétés typées (`$rightname`, `$dohistory`), pas d'`include` de `inc/includes.php` ni de jeton CSRF (contrôle d'origine du noyau), adresses du plugin calculées depuis `root_doc`. |
+| `GLPI_12` | 12.0.x | 1.2.x | Propriétés typées (`$rightname`, `$dohistory`), pas d'`include` de `inc/includes.php` ni de jeton CSRF (contrôle d'origine du noyau), adresses du plugin calculées depuis `root_doc`. |
 
 Toute correction se fait sur les **deux** branches `GLPI_11` et `GLPI_12` ; le fichier `inc/reminder.class.php` ne
 diffère que par les propriétés typées.

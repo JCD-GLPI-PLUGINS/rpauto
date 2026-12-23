@@ -49,12 +49,25 @@ L'onglet **Historique** de la configuration garde la trace de ses modifications.
 ## Le texte du mail
 
 Le modèle *Rapport automatique PDF* se modifie dans **Configuration → Notifications → Modèles de notifications**, comme
-tout modèle de GLPI : objet, texte, version HTML. Deux balises sont remplacées à l'envoi :
+tout modèle de GLPI : objet, texte, version HTML. Il est livré sans logo ni nom de société.
+
+L'éditeur est celui de GLPI. Pour **ajouter un logo** : ouvrez le modèle, puis sa traduction, cliquez dans la case vide à
+gauche du titre, insérez l'image et réglez sa taille. Le mail l'emporte avec lui : rien à publier sur le web.
+
+La carte **Modèles de mails** (au-dessus de la liste des configurations) dit où en est chaque modèle :
+
+- **À jour** : c'est le texte du plugin ; une mise à jour du plugin le remplacera si ce texte change ;
+- **Modifié, texte conservé** : vous l'avez changé, aucune mise à jour n'y touche. **Reprendre le nouveau modèle**
+  remplace votre texte par celui du plugin (logo compris), après confirmation.
+
+Gardez le nom *Rapport automatique PDF* : c'est lui que propose une nouvelle configuration.
+
+Deux balises sont remplacées à l'envoi :
 
 | Balise | Remplacée par |
 |---|---|
-| `##date.old##` | Le début de la période (date et heure du dernier envoi réussi). |
-| `##date.current##` | La fin de la période (date et heure du passage). |
+| `##date.old##` | Le début de la période (jour du dernier envoi réussi), par exemple 01/11/2026. |
+| `##date.current##` | La fin de la période (jour du passage), par exemple 30/11/2026. |
 
 La traduction prise est celle de la langue de GLPI (celle de la personne qui clique sur **Exécuter**, pour un
 passage lancé à la main), sinon la traduction sans langue. La signature des mails

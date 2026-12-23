@@ -29,6 +29,7 @@ texte). Il pointe le serveur de mail de GLPI sur un port fermé : **aucun mail n
 | Règle | Contrôle |
 |---|---|
 | Sélection | Sous-entités cochées : A et A1 récents seulement ; entité seule : A récent seulement. Jamais les anciens, la corbeille, ni B. |
+| Modèle de mail | Neutre (ni logo, ni société, ni image), balises présentes ; ancien texte remplacé sur place, texte modifié gardé. |
 | Pièces jointes | Aucun rapport sauté (`rpauto.log`) malgré l'image mal nommée, la WebP et le texte. |
 | Envoi | Un ZIP contenant un PDF par ticket ; le document GLPI pointe sur le ZIP ; l'échec du mail est noté dans `mail-error.log` ; la période n'avance pas. |
 | Période | Après un envoi réussi simulé, seuls les tickets résolus depuis sa fin repartent. |

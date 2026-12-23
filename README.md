@@ -22,8 +22,8 @@ RP Auto (*rpauto*) est un plugin pour GLPI qui **envoie automatiquement les rapp
 
 | GLPI | Branche | Version du plugin | Téléchargement |
 |---|---|---|---|
-| 12.0.x | `GLPI_12` | 1.2.2 | `rpauto-1.2.2_glpi12` |
-| 11.0 à 11.2 | `GLPI_11` | 1.2.2 | `rpauto-1.2.2_glpi11` |
+| 12.0.x | `GLPI_12` | 1.2.3 | `rpauto-1.2.3_glpi12` |
+| 11.0 à 11.2 | `GLPI_11` | 1.2.3 | `rpauto-1.2.3_glpi11` |
 | 10.0 à 11.0 | `GLPI_10` | 1.1.0 (figée) | `rpauto-1.1.0` |
 
 Prenez la version qui correspond à votre GLPI : une version prévue pour une série de GLPI ne s'installe pas sur une autre.
